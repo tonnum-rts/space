@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>พื้นที่พิเศษสำหรับเธอ 💙🤎</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        // Exact palette provided by user — no invented shades
+                        skyLight: '#AFD7F6',
+                        creamLight: '#F7F6CF',
+                        pinkLight: '#FBCCE0',
+                        skyDeep: '#4F80C0',
+                        pinkDeep: '#FEB9D0',
+                        tealPastel: '#96CFCF',
+                        lavenderPastel: '#C1B2C6',
+                        peachPastel: '#EFA375',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #AFD7F6 0%, #F7F6CF 50%, #FBCCE0 100%);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* Candle Flame Animation */
+        .flame {
+            width: 14px;
+            height: 24px;
+            background: linear-gradient(to top, #ff7b00, #ffae00, #fff700);
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px #ffae00, 0 0 30px #ff7b00;
+            animation: flicker 0.6s infinite alternate ease-in-out;
+            transform-origin: center bottom;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-2deg); }
+            50% { transform: scale(1.08) rotate(2deg); }
+            100% { transform: scale(0.95) rotate(-1deg); }
+        }
+
+        .flame.extinguished {
+            display: none;
+        }
+
+        .smoke {
+            display: none;
+            width: 6px;
+            height: 20px;
+            background: rgba(180, 180, 180, 0.6);
+            border-radius: 10px;
+            animation: rise 1.5s ease-out forwards;
+        }
+
+        @keyframes rise {
+            0% { opacity: 0.8; transform: translateY(0) scaleX(1); }
+            100% { opacity: 0; transform: translateY(-40px) scaleX(3); filter: blur(4px); }
+        }
+
+        /* Shimmer button effect */
+        .btn-shimmer {
+            background-size: 200% auto;
+            transition: 0.4s;
+        }
+        .btn-shimmer:hover {
+            background-position: right center;
+        }
+
+        /* Sparkling effect (used only for correct passcode entry) */
+        .sparkle-pop {
+            position: fixed;
+            font-size: 1.4rem;
+            pointer-events: none;
+            z-index: 60;
+            animation: sparkleTwinkle 1s ease-in-out forwards;
+        }
+
+        @keyframes sparkleTwinkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            40% { transform: scale(1.3) rotate(15deg); opacity: 1; }
+            70% { transform: scale(0.9) rotate(-10deg); opacity: 1; }
+            100% { transform: scale(0) rotate(0deg); opacity: 0; }
+        }
+
+        /* Rising balloons (used only when entering the main app) */
+        .balloon-pop {
+            position: fixed;
+            bottom: -40px;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        @keyframes balloonRise {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-130vh) translateX(10px) rotate(6deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-skyDeep overflow-x-hidden">
+
+    <!-- SCREEN 1: PASSCODE GATE (centered on screen) -->
+    <div id="login-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5 border-2 border-skyLight transition-all duration-500 w-full max-w-md">
+
+            <!-- Static Emoji (No floating/wobble) -->
+            <span class="text-7xl select-none inline-block">🤨</span>
+
+            <div class="space-y-2">
+                <h1 class="text-2xl sm:text-3xl font-bold text-skyDeep tracking-tight">
+                    อันนี้ใครเนี่ยย?
+                </h1>
+                <p class="text-xs sm:text-sm text-skyDeep/70 font-medium">
+                    ถ้าไม่ใช่คนพิเศษเข้าพื้นที่พิเศษไม่ได้นะงับ
+                </p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="space-y-5">
+                <div class="text-left space-y-1">
+                    <label for="passcode-input" class="text-xs font-semibold text-skyDeep/80 ml-1">
+                        คำใบ้: เมมชื่อว่าอะไร
+                    </label>
+                    <input type="text"
+                           id="passcode-input"
+                           placeholder="พิมพ์ชื่อ"
+                           onkeypress="handleKeyPress(event)"
+                           class="w-full px-4 py-3 rounded-2xl bg-white/90 border-2 border-pinkLight text-skyDeep placeholder-pinkDeep focus:outline-none focus:border-skyDeep focus:ring-4 focus:ring-skyLight/40 transition-all font-medium text-center text-sm shadow-sm">
+
+                    <!-- Red Error Message -->
+                    <p id="error-msg" class="hidden text-red-500 text-xs font-semibold mt-2 text-center py-1.5 px-3">
+                        <i class="fa-solid fa-circle-xmark mr-1"></i> ขออภัย คุณยังไม่ใช่คนพิเศษ
+                    </p>
+                </div>
+
+                <button onclick="checkPasscode()"
+                        class="w-full py-3.5 px-6 rounded-2xl text-white font-semibold text-sm bg-gradient-to-r from-skyDeep to-pinkDeep hover:brightness-105 shadow-lg shadow-skyDeep/20 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2">
+                    <span>เข้าสู่พื้นที่พิเศษ</span>
+                    <i class="fa-solid fa-arrow-right-long text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: WELCOME (Hidden initially, centered on screen) -->
+    <div id="welcome-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 sm:p-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5 border-2 border-skyLight transition-all duration-500 w-full max-w-md">
+
+            <span class="text-7xl select-none inline-block">🥰</span>
+
+            <div class="space-y-2">
+                <h1 class="text-2xl sm:text-3xl font-bold text-skyDeep tracking-tight">
+                    ยินดีด้วยที่เป็นคนพิเศษ 🌟
+                </h1>
+                <p class="text-xs sm:text-sm text-skyDeep/70 font-medium leading-relaxed">
+                    พร้อมเข้าสู่พื้นที่พิเศษรึยางงง
+                </p>
+            </div>
+
+            <button onclick="goToMain()"
+                    class="w-full py-3.5 px-6 rounded-2xl text-white font-semibold text-sm bg-gradient-to-r from-skyDeep to-tealPastel hover:brightness-105 shadow-lg shadow-skyDeep/20 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2">
+                <span>พร้อมแล้ว ไปกันต่อ</span>
+                <i class="fa-solid fa-arrow-right-long text-xs"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: MAIN APP (Hidden initially, anchored to top so it doesn't shift) -->
+    <div id="main-screen" class="hidden w-full max-w-md mx-auto space-y-4 p-4 sm:p-6 pt-10 sm:pt-14 transition-all duration-700">
+
+            <!-- HEADER BAR -->
+            <div class="glass-card rounded-2xl p-4 shadow-md text-center border-b-2 border-skyLight flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💙</span>
+                    <span class="font-bold text-sm sm:text-base text-skyDeep">พื้นที่พิเศษสำหรับน้องฟลุค</span>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-lavenderPastel/30 text-skyDeep border border-lavenderPastel">
+                    VVIP Only ✨
+                </span>
+            </div>
+
+            <!-- TAB NAVIGATION BAR (3 TABS ONLY) -->
+            <div class="glass-card rounded-2xl p-1.5 flex justify-between gap-1 shadow-md text-xs sm:text-sm font-semibold">
+                <button onclick="switchTab('tab-cake', this)" class="tab-btn flex-1 py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 text-white bg-skyDeep shadow-md">
+                    <i class="fa-solid fa-cake-candles text-skyLight"></i>
+                    <span>เป่าเค้ก</span>
+                </button>
+                <button onclick="switchTab('tab-coupons', this)" class="tab-btn flex-1 py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 text-skyDeep hover:bg-skyLight/40">
+                    <i class="fa-solid fa-ticket text-pinkDeep"></i>
+                    <span>ของขวัญ</span>
+                </button>
+                <button onclick="switchTab('tab-invite', this)" class="tab-btn flex-1 py-2.5 rounded-xl transition-all duration-300 flex items-center justify-center gap-1.5 text-skyDeep hover:bg-skyLight/40">
+                    <i class="fa-solid fa-circle-question text-peachPastel"></i>
+                    <span>คำถาม</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: BIRTHDAY CAKE & WISH -->
+            <div id="tab-cake" class="tab-content glass-card rounded-3xl p-6 shadow-xl text-center space-y-5 border-2 border-skyLight/50">
+                <div class="space-y-1">
+                    <h3 class="font-bold text-skyDeep text-lg sm:text-xl flex items-center justify-center gap-2">
+                        <span>🎂 Happy Belated Birthday 🎉</span>
+                    </h3>
+                    <p class="text-xs text-skyDeep/70">ทำเค้กมาให้แหละ ลองกินดูจิ</p>
+                </div>
+
+                <!-- Interactive Candle & Cake Visual -->
+                <div class="py-6 flex flex-col items-center justify-center relative">
+                    <!-- Flame / Smoke -->
+                    <div class="relative flex flex-col items-center h-8 justify-end mb-1">
+                        <div id="flame" class="flame cursor-pointer" onclick="blowCandle()"></div>
+                        <div id="smoke" class="smoke"></div>
+                    </div>
+
+                    <!-- Numeral "25" Candle -->
+                    <div class="leading-none select-none mb-0.5" style="font-size: 2.75rem; font-weight: 800; background: linear-gradient(135deg, #FEB9D0, #4F80C0); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.15));">25</div>
+
+                    <!-- Cake Body (Pastel Blue & Pink) -->
+                    <div class="w-44 sm:w-48 h-20 bg-gradient-to-r from-pinkLight via-skyLight to-pinkLight rounded-t-3xl border-b-8 border-pinkDeep shadow-md relative flex items-center justify-center overflow-hidden">
+                        <!-- Cream Topping Dripping -->
+                        <div class="absolute top-0 inset-x-0 h-5 bg-creamLight rounded-b-xl shadow-sm flex justify-around border-b border-pinkDeep/30">
+                            <div class="w-3 h-4 bg-creamLight rounded-b-full"></div>
+                            <div class="w-4 h-6 bg-creamLight rounded-b-full"></div>
+                            <div class="w-3 h-5 bg-creamLight rounded-b-full"></div>
+                            <div class="w-4 h-4 bg-creamLight rounded-b-full"></div>
+                        </div>
+                    </div>
+                    <!-- Cake Plate -->
+                    <div class="w-56 sm:w-60 h-4 bg-white border border-pinkLight rounded-full shadow-lg"></div>
+                </div>
+
+                <!-- Blow Candle Button -->
+                <button id="blow-btn" onclick="blowCandle()"
+                        class="py-2.5 px-6 rounded-2xl bg-skyDeep hover:brightness-110 text-white font-semibold text-xs sm:text-sm shadow-md transition-all active:scale-95 inline-flex items-center gap-2">
+                    <i class="fa-solid fa-wind"></i>
+                    <span>อธิษฐานแล้วเป่าเทียนเล้ยย</span>
+                </button>
+
+                <!-- Hidden Birthday Wish Card -->
+                <div id="wish-card" class="hidden p-4 rounded-2xl bg-gradient-to-br from-skyLight/25 to-pinkLight/40 border border-skyLight text-left space-y-2 shadow-inner transition-all duration-500">
+                    <p class="text-xs sm:text-sm text-skyDeep leading-relaxed font-medium text-center">
+                        ✨ ขอให้คำอธิษฐานเป็นจริงน้า~
+                    </p>
+                </div>
+            </div>
+
+            <!-- TAB 2: INTERACTIVE DATE COUPONS -->
+            <div id="tab-coupons" class="tab-content hidden glass-card rounded-3xl p-6 shadow-xl space-y-4 border-2 border-skyLight/50">
+                <div class="text-center space-y-1">
+                    <h3 class="font-bold text-skyDeep text-lg sm:text-xl flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-ticket text-skyDeep"></i> คูปองสิทธิพิเศษของน้องฟลุค
+                    </h3>
+                    <p class="text-xs text-skyDeep/70">กดรับได้เลย ไม่มีวันหมดอายุ!</p>
+                </div>
+
+                <!-- Coupon List -->
+                <div class="space-y-3">
+                    <!-- Coupon 1 -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-skyLight shadow-sm flex items-center justify-between gap-3 hover:border-pinkDeep transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-skyLight/40 flex items-center justify-center text-skyDeep text-lg">
+                                ☕
+                            </div>
+                            <div class="text-left">
+                                <h4 class="font-bold text-xs sm:text-sm text-skyDeep">เลี้ยงกาแฟ/ชา 1 แก้ว</h4>
+                                <p class="text-[11px] text-skyDeep/60">ใช้ได้ทุกร้านบนโลก</p>
+                            </div>
+                        </div>
+                        <button onclick="claimCoupon(this)" class="px-3 py-1.5 rounded-xl bg-skyDeep text-white text-xs font-semibold hover:brightness-110 shadow-sm transition-all shrink-0">
+                            เก็บคูปอง
+                        </button>
+                    </div>
+
+                    <!-- Coupon 2 -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-skyLight shadow-sm flex items-center justify-between gap-3 hover:border-pinkDeep transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-peachPastel/30 flex items-center justify-center text-skyDeep text-lg">
+                                🍽️
+                            </div>
+                            <div class="text-left">
+                                <h4 class="font-bold text-xs sm:text-sm text-skyDeep">สิทธิเลือกร้านอาหาร</h4>
+                                <p class="text-[11px] text-skyDeep/60">เลือกได้เลย ตามใจ 100%</p>
+                            </div>
+                        </div>
+                        <button onclick="claimCoupon(this)" class="px-3 py-1.5 rounded-xl bg-skyDeep text-white text-xs font-semibold hover:brightness-110 shadow-sm transition-all shrink-0">
+                            เก็บคูปอง
+                        </button>
+                    </div>
+
+                    <!-- Coupon 3 -->
+                    <div class="p-3.5 rounded-2xl bg-white border border-skyLight shadow-sm flex items-center justify-between gap-3 hover:border-pinkDeep transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-tealPastel/35 flex items-center justify-center text-skyDeep text-lg">
+                                🙏🏻
+                            </div>
+                            <div class="text-left">
+                                <h4 class="font-bold text-xs sm:text-sm text-skyDeep">ทำตามคำขอ</h4>
+                                <p class="text-[11px] text-skyDeep/60">เรียกใช้ได้ตลอด 24 ชม.</p>
+                            </div>
+                        </div>
+                        <button onclick="claimCoupon(this)" class="px-3 py-1.5 rounded-xl bg-skyDeep text-white text-xs font-semibold hover:brightness-110 shadow-sm transition-all shrink-0">
+                            เก็บคูปอง
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-skyDeep/50 text-center">กรุณาแคปคูปองส่งในแชทเพื่อใช้งาน</p>
+            </div>
+
+            <!-- TAB 3: PLAYFUL DATE INVITATION (DODGING BUTTON) -->
+            <div id="tab-invite" class="tab-content hidden glass-card rounded-3xl p-6 shadow-xl text-center space-y-6 border-2 border-skyLight/50 relative min-h-[280px] flex flex-col justify-between">
+                <div class="space-y-2 pt-2">
+                    <span class="text-4xl">🙈</span>
+                    <h3 class="font-bold text-skyDeep text-lg sm:text-xl">
+                        ขอถามนิสนุง
+                    </h3>
+                    <p class="text-xs sm:text-sm text-skyDeep/80 font-medium">
+                        เร็ว ๆ นี้ (ถอดเฝือกแล้ว) ไปเดตกันมั้ยคับ?
+                    </p>
+                </div>
+
+                <!-- Interactive Choice Buttons -->
+                <div class="relative w-full h-24 flex items-center justify-center gap-4 my-auto">
+                    <!-- YES Button -->
+                    <button onclick="acceptInvite()"
+                            class="py-3 px-8 rounded-2xl bg-gradient-to-r from-skyDeep to-tealPastel text-white font-bold text-sm shadow-lg shadow-skyDeep/30 hover:scale-105 active:scale-95 transition-all">
+                        ไปแน่นอน 💙
+                    </button>
+
+                    <!-- DODGING NO BUTTON -->
+                    <button id="no-btn"
+                            onmouseover="dodgeButton()"
+                            onclick="dodgeButton()"
+                            ontouchstart="dodgeButton()"
+                            class="py-3 px-6 rounded-2xl bg-pinkLight text-skyDeep font-semibold text-sm shadow-sm transition-all duration-200">
+                        ม่ายยย 😜
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-skyDeep/50">
+                    (คำเตือน: ปุ่มปฏิเสธจะกดยากหน่อยน้า 🤭)
+                </p>
+            </div>
+
+        </div>
+
+    <!-- SUCCESS MODAL (When clicking YES to date) -->
+    <div id="success-modal" class="hidden fixed inset-0 bg-skyDeep/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="glass-card bg-white/95 rounded-3xl p-6 sm:p-8 max-w-xs sm:max-w-sm w-full text-center space-y-4 border-2 border-pinkDeep shadow-2xl animate-scaleIn">
+            <div class="text-6xl">🥳🎉</div>
+            <h3 class="text-xl font-bold text-skyDeep">เย้! ตกลงแล้วน้าา 💙</h3>
+            <p class="text-xs sm:text-sm text-skyDeep/80 leading-relaxed font-medium">
+                ห้ามคืนคำนะงับ จองตัววว เคลียคิวรอไว้เลย ✨
+            </p>
+            <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-skyDeep text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-110 transition-all">
+                โอเช
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* --- PASSCODE CHECKING --- */
+        function checkPasscode() {
+            const input = document.getElementById('passcode-input').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            const inputEl = document.getElementById('passcode-input');
+
+            // Exact match requirement
+            if (input === 'น้องฟลุคสุดหล่อ') {
+                errorMsg.classList.add('hidden');
+                inputEl.classList.remove('border-red-400', 'bg-red-50');
+
+                // Transition to Welcome Screen
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('welcome-screen').classList.remove('hidden');
+                spawnSparkles();
+            } else {
+                // Show red error message below input
+                errorMsg.classList.remove('hidden');
+                inputEl.classList.add('border-red-400', 'bg-red-50');
+
+                // Shake effect on input
+                inputEl.classList.add('animate-shake');
+                setTimeout(() => inputEl.classList.remove('animate-shake'), 500);
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                checkPasscode();
+            }
+        }
+
+        /* --- WELCOME SCREEN TO MAIN APP --- */
+        function goToMain() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+            spawnBalloons();
+        }
+
+        /* --- TAB NAVIGATION SYSTEM --- */
+        function switchTab(tabId, btnElement) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+
+            // Reset tab button styles
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'bg-skyDeep', 'shadow-md');
+                btn.classList.add('text-skyDeep', 'hover:bg-skyLight/40');
+            });
+
+            // Show target tab
+            document.getElementById(tabId).classList.remove('hidden');
+
+            // Set active button styles
+            btnElement.classList.remove('text-skyDeep', 'hover:bg-skyLight/40');
+            btnElement.classList.add('text-white', 'bg-skyDeep', 'shadow-md');
+
+            // Re-light the candle every time we come back to the cake tab
+            if (tabId === 'tab-cake') {
+                resetCandle();
+            }
+        }
+
+        /* --- RESET CANDLE (re-light so it can be blown again) --- */
+        function resetCandle() {
+            isBlown = false;
+            const flame = document.getElementById('flame');
+            const smoke = document.getElementById('smoke');
+            const wishCard = document.getElementById('wish-card');
+            const blowBtn = document.getElementById('blow-btn');
+
+            flame.classList.remove('extinguished');
+            smoke.style.display = 'none';
+            wishCard.classList.add('hidden');
+            blowBtn.innerHTML = '<i class="fa-solid fa-wind"></i><span>อธิษฐานแล้วเป่าเทียนเล้ยย</span>';
+            blowBtn.classList.replace('bg-pinkDeep', 'bg-skyDeep');
+            blowBtn.classList.replace('text-skyDeep', 'text-white');
+        }
+
+        /* --- CANDLE BLOW LOGIC --- */
+        let isBlown = false;
+        function blowCandle() {
+            if (isBlown) return;
+            isBlown = true;
+
+            const flame = document.getElementById('flame');
+            const smoke = document.getElementById('smoke');
+            const wishCard = document.getElementById('wish-card');
+            const blowBtn = document.getElementById('blow-btn');
+
+            flame.classList.add('extinguished');
+            smoke.style.display = 'block';
+
+            triggerConfetti();
+
+            setTimeout(() => {
+                wishCard.classList.remove('hidden');
+                blowBtn.innerHTML = '<i class="fa-solid fa-heart text-pinkDeep"></i><span>เป่าเทียนเรียบร้อยแล้ว✨</span>';
+                blowBtn.classList.replace('bg-skyDeep', 'bg-pinkDeep');
+                blowBtn.classList.replace('text-white', 'text-skyDeep');
+            }, 400);
+        }
+
+        /* --- CLAIM COUPON --- */
+        function claimCoupon(btn) {
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> เก็บแล้ว';
+            btn.classList.replace('bg-skyDeep', 'bg-emerald-600');
+            btn.disabled = true;
+        }
+
+        /* --- DODGING BUTTON LOGIC --- */
+        function dodgeButton() {
+            const noBtn = document.getElementById('no-btn');
+            const container = noBtn.parentElement;
+
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            const maxX = containerRect.width - btnRect.width - 20;
+            const maxY = containerRect.height - btnRect.height - 10;
+
+            const currentX = btnRect.left - containerRect.left;
+            const currentY = btnRect.top - containerRect.top;
+
+            // Force the jump to land far from where it currently is
+            const minDistance = Math.min(maxX, maxY) * 0.6;
+
+            let randomX, randomY, attempts = 0;
+            do {
+                randomX = Math.max(10, Math.floor(Math.random() * maxX));
+                randomY = Math.max(10, Math.floor(Math.random() * maxY));
+                attempts++;
+            } while (Math.hypot(randomX - currentX, randomY - currentY) < minDistance && attempts < 20);
+
+            noBtn.classList.add('absolute');
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        function acceptInvite() {
+            document.getElementById('success-modal').classList.remove('hidden');
+            triggerConfetti();
+            try {
+                spawnHearts();
+            } catch (e) {
+                console.error('heart confetti failed:', e);
+            }
+        }
+
+        /* --- RISING BALLOONS (only when entering the main app) --- */
+        function spawnBalloons() {
+            let count = 0;
+            const total = 30;
+            const interval = setInterval(() => {
+                if (count >= total) {
+                    clearInterval(interval);
+                    return;
+                }
+                const el = document.createElement('span');
+                el.className = 'balloon-pop';
+                el.textContent = '🎈';
+                el.style.left = (Math.random() * 100) + '%';
+                const duration = 3.5 + Math.random() * 1.5;
+                el.style.animation = `balloonRise ${duration}s ease-out forwards`;
+                el.addEventListener('animationend', () => el.remove());
+                document.body.appendChild(el);
+                count++;
+            }, 120);
+        }
+
+        /* --- SPARKLING EFFECT (only for correct passcode entry) --- */
+        function spawnSparkles() {
+            for (let i = 0; i < 32; i++) {
+                const el = document.createElement('span');
+                el.className = 'sparkle-pop';
+                el.textContent = '✨';
+                el.style.left = (Math.random() * 100) + '%';
+                el.style.top = (Math.random() * 100) + '%';
+                el.style.animationDelay = (Math.random() * 0.6) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1700);
+            }
+        }
+
+        /* --- HEART CONFETTI (only for the "yes" answer, vector shapes not emoji) --- */
+        function spawnHearts() {
+            if (typeof confetti !== 'function') return;
+            const heart = confetti.shapeFromPath({
+                path: 'M167 72c19,-38 87,-38 87,15c0,33 -38,64 -87,105c-49,-41 -87,-72 -87,-105c0,-53 68,-53 87,-15z'
+            });
+            confetti({
+                particleCount: 60,
+                spread: 70,
+                startVelocity: 32,
+                scalar: 1.6,
+                origin: { y: 0.65 },
+                shapes: [heart],
+                colors: ['#FEB9D0', '#4F80C0', '#96CFCF', '#FBCCE0']
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        /* --- CONFETTI EFFECT --- */
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 70,
+                    spread: 60,
+                    origin: { y: 0.65 },
+                    colors: ['#4F80C0', '#FEB9D0', '#96CFCF', '#EFA375', '#F7F6CF']
+                });
+            }
+        }
+    </script>
+</body>
+</html>
